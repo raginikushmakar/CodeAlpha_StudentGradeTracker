@@ -1,0 +1,236 @@
+```java
+import java.util.*;
+import java.io.*;
+
+class Room {
+    int roomNumber;
+    String category;
+    double price;
+    boolean booked;
+
+    Room(int roomNumber, String category, double price) {
+        this.roomNumber = roomNumber;
+        this.category = category;
+        this.price = price;
+        this.booked = false;
+    }
+}
+
+class Booking {
+    int bookingId;
+    String customerName;
+    Room room;
+
+    Booking(int bookingId, String customerName, Room room) {
+        this.bookingId = bookingId;
+        this.customerName = customerName;
+        this.room = room;
+    }
+}
+
+public class HotelReservationSystem {
+
+    static ArrayList<Room> rooms = new ArrayList<>();
+    static ArrayList<Booking> bookings = new ArrayList<>();
+
+    static Scanner sc = new Scanner(System.in);
+    static int bookingCounter = 1001;
+
+    static void addRooms() {
+        rooms.add(new Room(101, "Standard", 1500));
+        rooms.add(new Room(102, "Standard", 1500));
+        rooms.add(new Room(201, "Deluxe", 2500));
+        rooms.add(new Room(202, "Deluxe", 2500));
+        rooms.add(new Room(301, "Suite", 4000));
+    }
+
+    static void searchRooms() {
+
+        System.out.println("\nAvailable Rooms:");
+
+        for (Room r : rooms) {
+            if (!r.booked) {
+                System.out.println(
+                    "Room: " + r.roomNumber +
+                    " | Category: " + r.category +
+                    " | Price: Rs." + r.price
+                );
+            }
+        }
+    }
+
+    static void bookRoom() {
+
+        searchRooms();
+
+        System.out.print("\nEnter Room Number: ");
+        int number = sc.nextInt();
+        sc.nextLine();
+
+        Room selected = null;
+
+        for (Room r : rooms) {
+            if (r.roomNumber == number && !r.booked) {
+                selected = r;
+                break;
+            }
+        }
+
+        if (selected == null) {
+            System.out.println("Room not available!");
+            return;
+        }
+
+        System.out.print("Enter Customer Name: ");
+        String name = sc.nextLine();
+
+        System.out.println("Room Price: Rs." + selected.price);
+        System.out.print("Confirm Payment? (yes/no): ");
+        String payment = sc.nextLine();
+
+        if (payment.equalsIgnoreCase("yes")) {
+
+            selected.booked = true;
+
+            Booking b = new Booking(
+                bookingCounter++, name, selected
+            );
+
+            bookings.add(b);
+
+            saveBooking(b);
+
+            System.out.println("\nBooking Successful!");
+            System.out.println("Booking ID: " + b.bookingId);
+            System.out.println("Customer: " + name);
+            System.out.println("Room: " + selected.roomNumber);
+            System.out.println("Amount Paid: Rs." + selected.price);
+
+        } else {
+            System.out.println("Payment Cancelled.");
+        }
+    }
+
+    static void cancelBooking() {
+
+        System.out.print("Enter Booking ID: ");
+        int id = sc.nextInt();
+
+        for (Booking b : bookings) {
+
+            if (b.bookingId == id) {
+
+                b.room.booked = false;
+                bookings.remove(b);
+
+                saveAllBookings();
+
+                System.out.println("Booking Cancelled Successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Booking Not Found!");
+    }
+
+    static void saveBooking(Booking b) {
+
+        try (FileWriter fw = new FileWriter("bookings.txt", true)) {
+
+            fw.write(
+                b.bookingId + "," +
+                b.customerName + "," +
+                b.room.roomNumber + "," +
+                b.room.category + "," +
+                b.room.price + "\n"
+            );
+
+        } catch (IOException e) {
+            System.out.println("File Error!");
+        }
+    }
+
+    static void saveAllBookings() {
+
+        try (FileWriter fw = new FileWriter("bookings.txt")) {
+
+            for (Booking b : bookings) {
+                fw.write(
+                    b.bookingId + "," +
+                    b.customerName + "," +
+                    b.room.roomNumber + "," +
+                    b.room.category + "," +
+                    b.room.price + "\n"
+                );
+            }
+
+        } catch (IOException e) {
+            System.out.println("File Error!");
+        }
+    }
+
+    static void viewBookings() {
+
+        System.out.println("\nBooking Details:");
+
+        if (bookings.isEmpty()) {
+            System.out.println("No Bookings Available.");
+            return;
+        }
+
+        for (Booking b : bookings) {
+            System.out.println(
+                "ID: " + b.bookingId +
+                " | Name: " + b.customerName +
+                " | Room: " + b.room.roomNumber +
+                " | Category: " + b.room.category
+            );
+        }
+    }
+
+    public static void main(String[] args) {
+
+        addRooms();
+
+        while (true) {
+
+            System.out.println("\n===== HOTEL RESERVATION SYSTEM =====");
+            System.out.println("1. Search Available Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. Cancel Booking");
+            System.out.println("4. View Bookings");
+            System.out.println("5. Exit");
+
+            System.out.print("Enter Choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    searchRooms();
+                    break;
+
+                case 2:
+                    bookRoom();
+                    break;
+
+                case 3:
+                    cancelBooking();
+                    break;
+
+                case 4:
+                    viewBookings();
+                    break;
+
+                case 5:
+                    System.out.println("Thank You!");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+        }
+    }
+}
+```
